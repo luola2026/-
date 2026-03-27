@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萌趣家庭小餐厅 🍽️</title>
+<style>
+:root {
+  --yellow: #FFDE59;
+  --orange: #FF914D;
+  --bg: #F0F9FF;
+  --white: #FFFFFF;
+  --text: #5D4037;
+  --green: #69D86E;
+  --shadow: #DEDEDE;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+header {
+  background: linear-gradient(135deg, #FFDE59 0%, #FF914D 100%);
+  padding: 16px 20px 14px; display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 4px 0 #e07a2f; position: sticky; top: 0; z-index: 50;
+}
+.header-title h1 { font-size: 1.5rem; color: white; text-shadow: 2px 2px 0 rgba(0,0,0,.12); letter-spacing: 2px; }
+.header-title p  { color: rgba(255,255,255,.85); font-size: .8rem; margin-top: 2px; }
+#admin-btn {
+  background: white; border: none; border-radius: 50%; width: 46px; height: 46px; font-size: 1.4rem;
+  cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.1); transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+#admin-btn:hover { transform: rotate(30deg) scale(1.1); }
+
+/* KIDS BAR */
+.kids-section { background: white; padding: 12px 16px; border-bottom: 3px dashed #ffe082; }
+.kids-section h3 { font-size: .85rem; color: #aaa; margin-bottom: 8px; }
+.kids-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.kids-row::-webkit-scrollbar { display: none; }
+.kid-chip {
+  flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 50px; border: 3px solid #eee; background: #fafafa; cursor: pointer; transition: all .2s;
+}
+.kid-chip.active { border-color: var(--orange); background: #fff8e1; box-shadow: 0 4px 0 var(--orange); transform: translateY(-2px); }
+.kid-chip .avatar { font-size: 1.6rem; }
+.kid-chip .kname  { font-size: .9rem; font-weight: bold; color: var(--text); }
+.add-kid-chip {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 50%; border: 3px dashed #ccc;
+  background: none; cursor: pointer; font-size: 1.4rem; color: #bbb; transition: all .2s;
+}
+.add-kid-chip:hover { border-color: var(--orange); color: var(--orange); }
+
+/* MEAL TABS */
+.meal-tabs {
+  display: flex; gap: 10px; justify-content: center; padding: 14px 16px;
+  background: white; border-bottom: 2px solid #f5f5f5;
+}
+.meal-tab {
+  flex: 1; max-width: 130px; padding: 12px 10px; text-align: center;
+  border: 3px solid #e0e0e0; border-radius: 50px; background: white; cursor: pointer;
+  font-family: inherit; font-size: 1rem; font-weight: bold; color: #aaa;
+  box-shadow: 0 5px 0 #e0e0e0; transition: all .2s;
+}
+.meal-tab:hover { transform: translateY(-2px); }
+.meal-tab.active { border-color: var(--orange); color: var(--orange); background: #fff8e1; box-shadow: 0 5px 0 var(--orange); transform: translateY(-2px); }
+
+/* MAIN */
+main { padding: 16px 16px 82px; max-width: 800px; margin: 0 auto; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* DISH GRID */
+.dish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 14px; margin-bottom: 24px; }
+.dish-card {
+  background: white; border-radius: 22px; padding: 20px 14px 16px; text-align: center;
+  cursor: pointer; border: 3px solid transparent; box-shadow: 0 6px 0 var(--shadow); transition: all .2s; position: relative; overflow: hidden;
+}
+.dish-card:hover  { transform: translateY(-5px); box-shadow: 0 10px 0 var(--shadow); border-color: var(--yellow); }
+.dish-card:active { transform: translateY(3px);  box-shadow: 0 2px 0 var(--shadow); }
+.dish-card.in-order { border-color: var(--orange); background: #fff8e1; }
+.dish-card.in-order::after {
+  content: '✓'; position: absolute; top: 8px; right: 10px;
+  background: var(--orange); color: white; border-radius: 50%;
+  width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: bold;
+}
+.dish-emoji { font-size: 3.5rem; margin-bottom: 10px; display: block; }
+.dish-name  { font-size: 1rem; font-weight: bold; color: var(--text); }
+.empty-grid { grid-column: 1/-1; text-align: center; padding: 40px 20px; color: #bbb; }
+.empty-grid .ei { font-size: 3rem; margin-bottom: 10px; }
+
+/* ORDER BOX */
+.order-box { background: white; border-radius: 20px; padding: 18px; border: 4px dashed var(--orange); }
+.order-box h2 { font-size: 1.1rem; color: var(--orange); margin-bottom: 12px; }
+.order-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+.order-item {
+  background: var(--bg); padding: 8px 14px; border-radius: 50px; font-size: 1rem;
+  display: flex; align-items: center; gap: 6px; border: 2px solid #B3E5FC;
+  animation: popIn .2s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from{transform:scale(.5);opacity:0} to{transform:scale(1);opacity:1} }
+.remove-order { color: #ff6b6b; cursor: pointer; font-weight: bold; font-size: 1.1rem; line-height: 1; }
+.remove-order:hover { color: #e53935; }
+.order-empty { color: #ccc; font-size: .9rem; padding: 6px 0; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 800px; z-index: 40;
+  background: white; box-shadow: 0 -4px 20px rgba(0,0,0,.1);
+  border-radius: 24px 24px 0 0; padding: 10px 16px 14px;
+  display: flex; gap: 10px; align-items: center;
+}
+.submit-btn {
+  flex: 1; padding: 14px; background: linear-gradient(135deg,var(--yellow),var(--orange));
+  border: none; border-radius: 50px; cursor: pointer;
+  font-family: inherit; font-size: 1rem; font-weight: bold; color: white;
+  letter-spacing: 2px; box-shadow: 0 6px 0 #e07a2f; transition: all .2s;
+}
+.submit-btn:hover  { transform: translateY(-2px); box-shadow: 0 8px 0 #e07a2f; }
+.submit-btn:active { transform: translateY(4px);  box-shadow: 0 2px 0 #e07a2f; }
+.submit-btn:disabled { background: #eee; color: #bbb; box-shadow: 0 6px 0 #ddd; cursor: not-allowed; transform: none; }
+.history-nav-btn {
+  flex-shrink: 0; width: 54px; height: 54px; background: #fff8e1;
+  border: 3px solid var(--yellow); border-radius: 50%; cursor: pointer; font-size: 1.5rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 5px 0 #e6c200; transition: all .2s; position: relative;
+}
+.history-nav-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #e6c200; }
+.history-nav-btn.active { background: var(--yellow); }
+.h-badge {
+  position: absolute; top: -5px; right: -5px;
+  background: var(--orange); color: white; border-radius: 50%;
+  min-width: 18px; height: 18px; font-size: .65rem; font-weight: bold;
+  display: none; align-items: center; justify-content: center; padding: 0 3px;
+}
+.h-badge.show { display: flex; }
+
+/* HISTORY PAGE */
+.history-toolbar {
+  display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap;
+}
+.history-toolbar label { font-size: .85rem; color: #888; font-weight: bold; }
+.filter-select {
+  padding: 8px 12px; border: 2px solid #eee; border-radius: 50px;
+  font-family: inherit; font-size: .9rem; color: var(--text); background: white; outline: none; cursor: pointer;
+}
+.filter-select:focus { border-color: var(--orange); }
+.clear-history-btn {
+  margin-left: auto; padding: 7px 14px; background: none;
+  border: 2px solid #fca5a5; border-radius: 50px; color: #ef4444; font-size: .8rem; cursor: pointer;
+}
+.clear-history-btn:hover { background: #fef2f2; }
+
+.date-group { margin-bottom: 22px; }
+.date-label {
+  font-size: .8rem; font-weight: bold; color: #aaa;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.date-label::after { content: ''; flex: 1; height: 1px; background: #eee; }
+
+.history-card {
+  background: white; border-radius: 18px; padding: 14px 16px;
+  box-shadow: 0 4px 0 var(--shadow); margin-bottom: 10px;
+  border-left: 5px solid var(--yellow);
+}
+.history-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.h-kid-info { display: flex; align-items: center; gap: 8px; }
+.h-kid-info .av { font-size: 1.5rem; }
+.h-kid-info .nm { font-weight: bold; font-size: 1rem; }
+.h-time { font-size: .75rem; color: #bbb; }
+
+.meal-sec { margin-bottom: 8px; }
+.meal-sec:last-child { margin-bottom: 0; }
+.meal-sec-title { font-size: .75rem; color: #888; font-weight: bold; margin-bottom: 5px; }
+.dish-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dish-chip { background: #fff8e1; border: 1.5px solid #ffe082; border-radius: 50px; padding: 4px 12px; font-size: .85rem; }
+
+.history-empty { text-align: center; padding: 50px 20px; color: #ccc; }
+.history-empty .ei { font-size: 3rem; margin-bottom: 10px; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.45); backdrop-filter: blur(3px);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; animation: fadeIn .2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal {
+  background: white; border-radius: 28px 28px 0 0; width: 100%; max-width: 600px;
+  padding: 22px 20px 32px; animation: slideUp .3s cubic-bezier(.34,1.56,.64,1); max-height: 90vh; overflow-y: auto;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width: 40px; height: 5px; background: #ddd; border-radius: 3px; margin: 0 auto 18px; }
+.modal-title { font-size: 1.3rem; font-weight: bold; color: var(--orange); text-align: center; margin-bottom: 20px; text-shadow: 1px 1px 0 #ffe082; }
+
+/* FORMS */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-weight: bold; font-size: .9rem; margin-bottom: 6px; color: #888; }
+.form-group input[type="text"] {
+  width: 100%; padding: 12px 14px; border: 2px solid #eee; border-radius: 14px;
+  font-family: inherit; font-size: 1rem; color: var(--text); outline: none; transition: border-color .2s; background: #fafafa;
+}
+.form-group input:focus { border-color: var(--orange); }
+.emoji-grid {
+  display: grid; grid-template-columns: repeat(8,1fr); gap: 6px;
+  background: #fafafa; border-radius: 14px; padding: 10px; border: 2px solid #eee; max-height: 130px; overflow-y: auto;
+}
+.emoji-opt { font-size: 1.4rem; text-align: center; padding: 5px; border-radius: 8px; cursor: pointer; transition: all .15s; }
+.emoji-opt:hover { background: #fff3e0; transform: scale(1.2); }
+.emoji-opt.sel  { background: #fff3e0; outline: 2px solid var(--orange); }
+.meal-check-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.meal-check { padding: 8px 16px; border-radius: 50px; border: 2px solid #eee; cursor: pointer; font-size: .9rem; transition: all .15s; background: white; }
+.meal-check.sel { border-color: var(--orange); background: #fff8e1; }
+.admin-action-btn { width: 100%; padding: 14px; border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-size: 1rem; font-weight: bold; transition: all .2s; margin-top: 6px; }
+.btn-add    { background: var(--green); color: white; box-shadow: 0 5px 0 #3db843; }
+.btn-add:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #3db843; }
+.btn-cancel { background: #f5f5f5; color: #888; box-shadow: 0 5px 0 #ddd; margin-top: 10px; }
+.admin-list { margin-top: 16px; border-top: 2px dashed #eee; padding-top: 12px; }
+.admin-list h4 { font-size: .85rem; color: #aaa; margin-bottom: 8px; }
+.admin-dish-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+.admin-dish-item:last-child { border-bottom: none; }
+.admin-dish-info { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.admin-dish-badge { font-size: .7rem; padding: 2px 8px; border-radius: 20px; background: #fff8e1; color: #e65100; border: 1px solid #ffe082; }
+.del-dish-btn { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1rem; padding: 4px 8px; border-radius: 8px; }
+.del-dish-btn:hover { background: #fce4ec; }
+.kid-manage-list { margin-top: 10px; }
+.kid-manage-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+.kid-manage-item:last-child { border-bottom: none; }
+.kid-manage-info { display: flex; align-items: center; gap: 10px; font-size: 1rem; }
+.kid-manage-actions { display: flex; gap: 6px; }
+.kid-edit-btn { background: #fff8e1; border: 2px solid var(--yellow); color: var(--orange); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: .85rem; }
+.kid-edit-btn:hover { background: var(--yellow); }
+.kid-del-btn { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1rem; padding: 4px 8px; border-radius: 8px; }
+.kid-del-btn:hover { background: #fce4ec; }
+.avatar-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; background: #fafafa; border-radius: 14px; padding: 10px; border: 2px solid #eee; margin-bottom: 14px; }
+.avatar-opt { font-size: 1.8rem; text-align: center; padding: 6px; border-radius: 10px; cursor: pointer; transition: all .15s; }
+.avatar-opt:hover, .avatar-opt.sel { background: #fff3e0; transform: scale(1.15); outline: 2px solid var(--orange); }
+
+/* SUCCESS */
+.success-inner { text-align: center; padding: 10px 0 20px; }
+.success-emoji { font-size: 4rem; animation: bounce .5s ease infinite alternate; }
+@keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-10px)} }
+.success-msg  { font-size: 1.2rem; font-weight: bold; color: var(--orange); margin: 12px 0 4px; }
+.success-sub  { color: #aaa; font-size: .9rem; }
+.success-list { margin: 16px 0; text-align: left; background: #fff8e1; border-radius: 14px; padding: 12px 16px; }
+.success-list-item { padding: 5px 0; border-bottom: 1px dashed #ffe082; font-size: .95rem; }
+.success-list-item:last-child { border-bottom: none; }
+.btn-ok { width: 100%; padding: 14px; border: none; border-radius: 50px; cursor: pointer; font-family: inherit; font-size: 1.1rem; font-weight: bold; color: white; background: linear-gradient(135deg,var(--yellow),var(--orange)); box-shadow: 0 6px 0 #e07a2f; margin-top: 6px; letter-spacing: 3px; }
+
+canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+.bg-deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.bg-deco span { position: absolute; font-size: 2rem; opacity: .055; animation: floatUp linear infinite; }
+@keyframes floatUp { 0%{transform:translateY(110vh) rotate(0deg)} 100%{transform:translateY(-10vh) rotate(360deg)} }
+
+@media(max-width:480px){
+  .dish-emoji{font-size:2.8rem}
+  .dish-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .emoji-grid{grid-template-columns:repeat(6,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-deco" id="bgDeco"></div>
+
+<header>
+  <div class="header-title">
+    <h1>👧🧒 萌趣家庭小餐厅</h1>
+    <p id="headerSub">今天想吃什么？自己点！</p>
+  </div>
+  <button id="admin-btn" title="大人管理区" onclick="openAdmin()">⚙️</button>
+</header>
+
+<div class="kids-section" id="kidsSection">
+  <h3>👇 先选小朋友，再点菜哦～</h3>
+  <div class="kids-row" id="kidsRow"></div>
+</div>
+
+<div class="meal-tabs" id="mealTabsBar">
+  <button class="meal-tab active" data-meal="breakfast" onclick="switchMeal('breakfast',this)">☀️ 早餐</button>
+  <button class="meal-tab" data-meal="lunch"     onclick="switchMeal('lunch',this)">🕛 午餐</button>
+  <button class="meal-tab" data-meal="dinner"    onclick="switchMeal('dinner',this)">🌙 晚餐</button>
+</div>
+
+<main>
+  <div class="page active" id="pageOrder">
+    <div class="dish-grid" id="dishGrid"></div>
+    <div class="order-box">
+      <h2>📝 <span id="currentKidName">宝贝</span> 今天的点菜清单</h2>
+      <ul class="order-list" id="orderList">
+        <li class="order-empty">还没有点菜哦，快快点击上面的卡片点菜吧！</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page" id="pageHistory">
+    <div class="history-toolbar">
+      <label>筛选：</label>
+      <select class="filter-select" id="historyKidFilter" onchange="renderHistory()">
+        <option value="all">全部小朋友</option>
+      </select>
+      <button class="clear-history-btn" onclick="clearHistory()">🗑️ 清空</button>
+    </div>
+    <div id="historyContent"></div>
+  </div>
+</main>
+
+<div class="bottom-nav">
+  <button class="submit-btn" id="submitBtn" onclick="openSuccess()" disabled>🎉 确认点餐！</button>
+  <button class="history-nav-btn" id="histNavBtn" onclick="toggleHistoryPage()" title="点餐历史">
+    📋<span class="h-badge" id="hBadge"></span>
+  </button>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">👩‍🍳 大人管理区</div>
+    <div class="form-group">
+      <label>1. 菜品名称</label>
+      <input type="text" id="newDishName" placeholder="例如：西红柿炒鸡蛋">
+    </div>
+    <div class="form-group">
+      <label>2. 选个好看的图标 ✨</label>
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+    <div class="form-group">
+      <label>3. 适合哪一餐？（可多选）</label>
+      <div class="meal-check-row">
+        <span class="meal-check" data-meal="breakfast" onclick="toggleMealCheck(this)">☀️ 早餐</span>
+        <span class="meal-check" data-meal="lunch"     onclick="toggleMealCheck(this)">🕛 午餐</span>
+        <span class="meal-check" data-meal="dinner"    onclick="toggleMealCheck(this)">🌙 晚餐</span>
+      </div>
+    </div>
+    <button class="admin-action-btn btn-add" id="dishSaveBtn" onclick="saveNewDish()">➕ 加入菜单！</button>
+    <button class="admin-action-btn btn-cancel" onclick="closeModal('adminModal')">关闭</button>
+    <div class="admin-list">
+      <h4>当前菜单 (× 删除)</h4>
+      <div id="adminDishList"></div>
+    </div>
+    <div class="admin-list" style="margin-top:20px">
+      <h4>小朋友管理</h4>
+      <div class="kid-manage-list" id="kidManageList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT KID MODAL -->
+<div class="modal-overlay" id="addKidModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="kidModalTitle">👶 添加小朋友</div>
+    <div class="form-group">
+      <label>小朋友的名字</label>
+      <input type="text" id="newKidName" placeholder="例如：小明">
+    </div>
+    <div class="form-group">
+      <label>选一个专属头像 🎨</label>
+      <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
+    <button class="admin-action-btn btn-add" id="kidSaveBtn" onclick="saveKid()">🎉 加入家庭！</button>
+    <button class="admin-action-btn btn-cancel" onclick="closeModal('addKidModal')">取消</button>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="success-inner">
+      <div class="success-emoji">🎊</div>
+      <div class="success-msg" id="successMsg">太棒了！点餐成功！</div>
+      <div class="success-sub">大人看到就会去做啦～记录已保存 📋</div>
+      <div class="success-list" id="successList"></div>
+      <button class="btn-ok" onclick="closeSuccess()">好的！耶！🎉</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+const KID_AVATARS = ['🐱','🐶','🐻','🐼','🐸','🦊','🐨','🐯','🦁','🐺','🐮','🐷','🐹','🐭','🐰','🦄','🐔','🐧'];
+const DISH_EMOJIS = ['🍚','🍜','🍝','🥟','🍳','🥗','🥣','🍱','🥩','🍗','🐟','🥦','🍅','🍆','🥕','🥚','🥛','🍞','🥐','🥞','🍲','🍖','🫕','🍛','🫔','🥙','🍔','🌮','🧇','🧆'];
+const DEFAULT_DISHES = [
+  {id:1,name:'牛奶燕麦',emoji:'🥣',meals:['breakfast']},
+  {id:2,name:'爱心煎蛋',emoji:'🍳',meals:['breakfast','lunch','dinner']},
+  {id:3,name:'肉末茄子',emoji:'🍆',meals:['lunch','dinner']},
+  {id:4,name:'红烧排骨',emoji:'🍖',meals:['lunch','dinner']},
+  {id:5,name:'清炒西兰花',emoji:'🥦',meals:['breakfast','lunch','dinner']},
+  {id:6,name:'米饭',emoji:'🍚',meals:['lunch','dinner']},
+  {id:7,name:'西红柿鸡蛋面',emoji:'🍜',meals:['breakfast','lunch','dinner']},
+  {id:8,name:'三明治',emoji:'🥪',meals:['breakfast']},
+  {id:9,name:'红烧鱼',emoji:'🐟',meals:['lunch','dinner']},
+  {id:10,name:'番茄炒蛋',emoji:'🍅',meals:['lunch','dinner']},
+  {id:11,name:'水果沙拉',emoji:'🍓',meals:['breakfast']},
+  {id:12,name:'排骨汤',emoji:'🍲',meals:['dinner']},
+];
+
+let dishes  = JSON.parse(localStorage.getItem('dishes_v3') ||'null') || DEFAULT_DISHES;
+let kids    = JSON.parse(localStorage.getItem('kids_v3')   ||'null') || [{id:1,name:'小明',avatar:'🐱'},{id:2,name:'小红',avatar:'🐻'}];
+let orders  = JSON.parse(localStorage.getItem('orders_v3') ||'[]');
+// history entry: {id,kidId,kidName,kidAvatar,date,time,items:[{meal,dishName,emoji}]}
+let history = JSON.parse(localStorage.getItem('history_v3')||'[]');
+
+let currentKid  = kids[0]?.id;
+let currentMeal = 'breakfast';
+let onHistory   = false;
+let selEmoji    = DISH_EMOJIS[0];
+let selMeals    = [];
+let selAvatar   = KID_AVATARS[0];
+let editKidId   = null;
+
+function save(){
+  localStorage.setItem('dishes_v3',  JSON.stringify(dishes));
+  localStorage.setItem('kids_v3',    JSON.stringify(kids));
+  localStorage.setItem('orders_v3',  JSON.stringify(orders));
+  localStorage.setItem('history_v3', JSON.stringify(history));
+}
+
+// BG DECO
+['🍱','🍜','🥟','🍚','🥗','🍳','🥐','🍙','🥦','🍓','🥛','🍲','🍗','🐟'].forEach(e=>{
+  const s=document.createElement('span'); s.textContent=e;
+  s.style.left=(Math.random()*100)+'%';
+  s.style.animationDuration=(9+Math.random()*13)+'s';
+  s.style.animationDelay=(Math.random()*12)+'s';
+  document.getElementById('bgDeco').appendChild(s);
+});
+
+// PAGE
+function showPage(name){
+  onHistory=(name==='history');
+  document.getElementById('pageOrder').classList.toggle('active',!onHistory);
+  document.getElementById('pageHistory').classList.toggle('active',onHistory);
+  document.getElementById('mealTabsBar').style.display=onHistory?'none':'';
+  document.getElementById('kidsSection').style.display=onHistory?'none':'';
+  document.getElementById('submitBtn').style.display=onHistory?'none':'';
+  document.getElementById('histNavBtn').classList.toggle('active',onHistory);
+  document.getElementById('headerSub').textContent=onHistory?'📋 点餐历史记录':'今天想吃什么？自己点！';
+  if(onHistory){ syncHistoryFilter(); renderHistory(); }
+}
+function toggleHistoryPage(){ showPage(onHistory?'order':'history'); }
+
+// KIDS
+function renderKids(){
+  const row=document.getElementById('kidsRow'); row.innerHTML='';
+  kids.forEach(k=>{
+    const d=document.createElement('div');
+    d.className='kid-chip'+(k.id===currentKid?' active':'');
+    d.innerHTML=`<span class="avatar">${k.avatar}</span><span class="kname">${k.name}</span>`;
+    d.onclick=()=>{ currentKid=k.id; renderKids(); renderDishes(); renderOrders(); updateBottom(); };
+    row.appendChild(d);
+  });
+  const a=document.createElement('button');
+  a.className='add-kid-chip'; a.textContent='+'; a.onclick=openAddKid;
+  row.appendChild(a);
+}
+
+// DISHES
+function renderDishes(){
+  const grid=document.getElementById('dishGrid');
+  const myNames=orders.filter(o=>o.kidId===currentKid&&o.meal===currentMeal).map(o=>o.dishName);
+  const list=dishes.filter(d=>d.meals.includes(currentMeal));
+  grid.innerHTML='';
+  if(!list.length){ grid.innerHTML='<div class="empty-grid"><div class="ei">🍽️</div><p>大人还没有添加这一餐的菜品哦～<br>点右上角 ⚙️ 去添加吧！</p></div>'; return; }
+  list.forEach(d=>{
+    const inO=myNames.includes(d.name);
+    const c=document.createElement('div'); c.className='dish-card'+(inO?' in-order':'');
+    c.innerHTML=`<span class="dish-emoji">${d.emoji}</span><span class="dish-name">${d.name}</span>`;
+    c.onclick=()=>toggleOrder(d,c);
+    grid.appendChild(c);
+  });
+}
+function toggleOrder(dish,card){
+  const i=orders.findIndex(o=>o.kidId===currentKid&&o.meal===currentMeal&&o.dishName===dish.name);
+  if(i>=0){ orders.splice(i,1); card.classList.remove('in-order'); }
+  else{
+    orders.push({kidId:currentKid,meal:currentMeal,dishName:dish.name,emoji:dish.emoji});
+    card.classList.add('in-order');
+    card.style.transform='scale(1.12) translateY(-4px)';
+    setTimeout(()=>card.style.transform='',200);
+  }
+  save(); renderOrders(); updateBottom();
+}
+
+// ORDER LIST
+function renderOrders(){
+  const ul=document.getElementById('orderList');
+  const kid=kids.find(k=>k.id===currentKid);
+  document.getElementById('currentKidName').textContent=kid?kid.name:'宝贝';
+  const mine=orders.filter(o=>o.kidId===currentKid&&o.meal===currentMeal);
+  ul.innerHTML='';
+  if(!mine.length){ ul.innerHTML='<li class="order-empty">还没有点菜哦，快快点击上面的卡片点菜吧！</li>'; return; }
+  mine.forEach(o=>{
+    const li=document.createElement('li'); li.className='order-item';
+    li.innerHTML=`<span>${o.emoji}</span><span>${o.dishName}</span><span class="remove-order" onclick="removeOrder('${o.dishName}')">×</span>`;
+    ul.appendChild(li);
+  });
+}
+function removeOrder(name){
+  const i=orders.findIndex(o=>o.kidId===currentKid&&o.meal===currentMeal&&o.dishName===name);
+  if(i>=0) orders.splice(i,1);
+  save(); renderDishes(); renderOrders(); updateBottom();
+}
+
+function updateBottom(){
+  const mine=orders.filter(o=>o.kidId===currentKid);
+  const btn=document.getElementById('submitBtn');
+  const kid=kids.find(k=>k.id===currentKid);
+  btn.disabled=mine.length===0;
+  btn.textContent=mine.length>0?`🎉 ${kid?.name||'宝贝'} 确认点餐（${mine.length}道）！`:'🎉 确认点餐！';
+  const badge=document.getElementById('hBadge');
+  badge.textContent=history.length>99?'99+':history.length;
+  badge.classList.toggle('show',history.length>0);
+}
+
+function switchMeal(meal,el){
+  currentMeal=meal;
+  document.querySelectorAll('.meal-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderDishes(); renderOrders(); updateBottom();
+}
+
+// SUCCESS + SAVE HISTORY
+function openSuccess(){
+  const kid=kids.find(k=>k.id===currentKid);
+  const mine=orders.filter(o=>o.kidId===currentKid);
+  if(!mine.length) return;
+  const mN={breakfast:'早餐',lunch:'午餐',dinner:'晚餐'};
+  const grp={};
+  mine.forEach(o=>{ (grp[o.meal]||(grp[o.meal]=[])).push(o); });
+  document.getElementById('successMsg').textContent=`${kid?.avatar||''}${kid?.name||'宝贝'} 点餐成功！`;
+  let html='';
+  ['breakfast','lunch','dinner'].forEach(m=>{
+    if(!grp[m]) return;
+    html+=`<div style="font-weight:bold;color:#888;font-size:.8rem;margin:8px 0 4px">${mN[m]}</div>`;
+    grp[m].forEach(o=>{ html+=`<div class="success-list-item">${o.emoji} ${o.dishName}</div>`; });
+  });
+  document.getElementById('successList').innerHTML=html;
+  document.getElementById('successModal').classList.add('open');
+  launchConfetti();
+}
+
+function closeSuccess(){
+  const kid=kids.find(k=>k.id===currentKid);
+  const mine=orders.filter(o=>o.kidId===currentKid);
+  if(mine.length&&kid){
+    const now=new Date();
+    history.unshift({
+      id:Date.now(),
+      kidId:kid.id, kidName:kid.name, kidAvatar:kid.avatar,
+      date:now.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}),
+      time:now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),
+      items:mine.map(o=>({meal:o.meal,dishName:o.dishName,emoji:o.emoji}))
+    });
+    if(history.length>300) history.length=300;
+  }
+  orders=orders.filter(o=>o.kidId!==currentKid);
+  save(); closeModal('successModal');
+  renderDishes(); renderOrders(); updateBottom();
+}
+
+// HISTORY
+function syncHistoryFilter(){
+  const sel=document.getElementById('historyKidFilter');
+  const prev=sel.value;
+  sel.innerHTML='<option value="all">全部小朋友</option>';
+  kids.forEach(k=>{ const o=document.createElement('option'); o.value=k.id; o.textContent=`${k.avatar} ${k.name}`; sel.appendChild(o); });
+  if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+}
+
+function renderHistory(){
+  const cont=document.getElementById('historyContent');
+  const fk=document.getElementById('historyKidFilter')?.value||'all';
+  const mN={breakfast:'☀️ 早餐',lunch:'🕛 午餐',dinner:'🌙 晚餐'};
+  let list=fk==='all'?history:history.filter(h=>String(h.kidId)===String(fk));
+  if(!list.length){
+    cont.innerHTML='<div class="history-empty"><div class="ei">📭</div><p>还没有点餐记录哦～<br>快去点一顿吧！</p></div>';
+    return;
+  }
+  const byDate={};
+  list.forEach(h=>{ (byDate[h.date]||(byDate[h.date]=[])).push(h); });
+  let html='';
+  Object.keys(byDate).forEach(date=>{
+    html+=`<div class="date-group"><div class="date-label">📅 ${date}</div>`;
+    byDate[date].forEach(h=>{
+      const grp={};
+      h.items.forEach(it=>{ (grp[it.meal]||(grp[it.meal]=[])).push(it); });
+      const secs=['breakfast','lunch','dinner'].filter(m=>grp[m]).map(m=>`
+        <div class="meal-sec">
+          <div class="meal-sec-title">${mN[m]}</div>
+          <div class="dish-chips">${grp[m].map(it=>`<span class="dish-chip">${it.emoji} ${it.dishName}</span>`).join('')}</div>
+        </div>`).join('');
+      html+=`<div class="history-card">
+        <div class="history-card-header">
+          <div class="h-kid-info"><span class="av">${h.kidAvatar}</span><span class="nm">${h.kidName}</span></div>
+          <span class="h-time">${h.time}</span>
+        </div>${secs}</div>`;
+    });
+    html+='</div>';
+  });
+  cont.innerHTML=html;
+}
+
+function clearHistory(){
+  const fk=document.getElementById('historyKidFilter')?.value||'all';
+  if(fk==='all'){
+    if(!confirm('确定清空所有点餐记录吗？')) return;
+    history=[];
+  } else {
+    const kid=kids.find(k=>String(k.id)===String(fk));
+    if(!confirm(`确定清空 ${kid?.avatar||''}${kid?.name||''} 的所有记录吗？`)) return;
+    history=history.filter(h=>String(h.kidId)!==String(fk));
+  }
+  save(); updateBottom(); renderHistory();
+}
+
+// ADMIN
+function openAdmin(){
+  selEmoji=DISH_EMOJIS[0]; selMeals=[];
+  document.getElementById('newDishName').value='';
+  document.querySelectorAll('.meal-check').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('emojiGrid').innerHTML=DISH_EMOJIS.map(e=>
+    `<span class="emoji-opt${e===selEmoji?' sel':''}" onclick="pickEmoji(this,'${e}')">${e}</span>`).join('');
+  renderAdminList(); renderKidManageList();
+  document.getElementById('adminModal').classList.add('open');
+}
+function pickEmoji(el,e){ selEmoji=e; document.querySelectorAll('.emoji-opt').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+function toggleMealCheck(el){ el.classList.toggle('sel'); const m=el.dataset.meal; selMeals=selMeals.includes(m)?selMeals.filter(x=>x!==m):[...selMeals,m]; }
+function saveNewDish(){
+  const name=document.getElementById('newDishName').value.trim();
+  if(!name){ alert('请填写菜品名称！'); return; }
+  if(!selMeals.length){ alert('请选择适合哪一餐！'); return; }
+  dishes.push({id:Date.now(),name,emoji:selEmoji,meals:[...selMeals]});
+  save(); document.getElementById('newDishName').value=''; selMeals=[];
+  document.querySelectorAll('.meal-check').forEach(e=>e.classList.remove('sel'));
+  renderAdminList(); renderDishes();
+  const b=document.getElementById('dishSaveBtn');
+  b.textContent='✅ 添加成功！'; b.style.background='#3db843';
+  setTimeout(()=>{ b.textContent='➕ 加入菜单！'; b.style.background=''; },1500);
+}
+function renderAdminList(){
+  const ml={breakfast:'早',lunch:'午',dinner:'晚'};
+  document.getElementById('adminDishList').innerHTML=dishes.map(d=>`
+    <div class="admin-dish-item">
+      <div class="admin-dish-info"><span>${d.emoji}</span><span>${d.name}</span><span class="admin-dish-badge">${d.meals.map(m=>ml[m]).join('/')}</span></div>
+      <button class="del-dish-btn" onclick="deleteDish(${d.id})">×</button>
+    </div>`).join('')||'<p style="color:#ccc;font-size:.85rem">还没有菜品哦</p>';
+}
+function deleteDish(id){ if(!confirm('确定删除这道菜吗？')) return; dishes=dishes.filter(d=>d.id!==id); save(); renderAdminList(); renderDishes(); }
+
+// KID MANAGE
+function openAddKid(){
+  editKidId=null; selAvatar=KID_AVATARS[0];
+  document.getElementById('newKidName').value='';
+  document.getElementById('kidModalTitle').textContent='👶 添加小朋友';
+  document.getElementById('kidSaveBtn').textContent='🎉 加入家庭！';
+  _renderAvatarGrid(); document.getElementById('addKidModal').classList.add('open');
+}
+function openEditKid(id){
+  const k=kids.find(x=>x.id===id); if(!k) return;
+  editKidId=id; selAvatar=k.avatar;
+  document.getElementById('newKidName').value=k.name;
+  document.getElementById('kidModalTitle').textContent='✏️ 修改小朋友信息';
+  document.getElementById('kidSaveBtn').textContent='💾 保存修改';
+  _renderAvatarGrid(); document.getElementById('addKidModal').classList.add('open');
+}
+function _renderAvatarGrid(){
+  document.getElementById('avatarGrid').innerHTML=KID_AVATARS.map(a=>
+    `<span class="avatar-opt${a===selAvatar?' sel':''}" onclick="pickAvatar(this,'${a}')">${a}</span>`).join('');
+}
+function pickAvatar(el,a){ selAvatar=a; document.querySelectorAll('.avatar-opt').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+function saveKid(){
+  const name=document.getElementById('newKidName').value.trim();
+  if(!name){ alert('请输入名字！'); return; }
+  if(editKidId!==null){
+    const k=kids.find(x=>x.id===editKidId);
+    if(k){ k.name=name; k.avatar=selAvatar; }
+    history.forEach(h=>{ if(h.kidId===editKidId){ h.kidName=name; h.kidAvatar=selAvatar; } });
+  } else {
+    const k={id:Date.now(),name,avatar:selAvatar};
+    kids.push(k); currentKid=k.id;
+  }
+  save(); closeModal('addKidModal');
+  renderKids(); renderOrders(); updateBottom(); renderKidManageList();
+}
+function deleteKid(id){
+  if(kids.length<=1){ alert('至少保留一个小朋友哦！'); return; }
+  const k=kids.find(x=>x.id===id);
+  if(!confirm(`确定要删除 ${k?.avatar}${k?.name} 吗？\n该小朋友的点餐记录也会一起删除。`)) return;
+  kids=kids.filter(x=>x.id!==id); orders=orders.filter(o=>o.kidId!==id); history=history.filter(h=>h.kidId!==id);
+  if(currentKid===id) currentKid=kids[0]?.id;
+  save(); renderKids(); renderDishes(); renderOrders(); updateBottom(); renderKidManageList();
+}
+function renderKidManageList(){
+  const c=document.getElementById('kidManageList'); if(!c) return;
+  c.innerHTML=kids.map(k=>`
+    <div class="kid-manage-item">
+      <div class="kid-manage-info"><span style="font-size:1.6rem">${k.avatar}</span><span style="font-weight:bold">${k.name}</span></div>
+      <div class="kid-manage-actions">
+        <button class="kid-edit-btn" onclick="openEditKid(${k.id})">✏️ 修改</button>
+        <button class="kid-del-btn"  onclick="deleteKid(${k.id})">×</button>
+      </div>
+    </div>`).join('');
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+function launchConfetti(){
+  const cv=document.getElementById('confetti'),ctx=cv.getContext('2d');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+  const colors=['#FFDE59','#FF914D','#69D86E','#5BC0EB','#FF8FAB','#AB47BC'];
+  const p=Array.from({length:90},()=>({x:Math.random()*cv.width,y:-20,w:8+Math.random()*8,h:8+Math.random()*5,color:colors[Math.floor(Math.random()*6)],vx:(Math.random()-.5)*5,vy:3+Math.random()*4,rot:Math.random()*360,rv:(Math.random()-.5)*8}));
+  let f=0;
+  (function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    p.forEach(x=>{ ctx.save();ctx.translate(x.x,x.y);ctx.rotate(x.rot*Math.PI/180);ctx.fillStyle=x.color;ctx.fillRect(-x.w/2,-x.h/2,x.w,x.h);ctx.restore();x.x+=x.vx;x.y+=x.vy;x.vy+=.06;x.rot+=x.rv; });
+    if(++f<100) requestAnimationFrame(draw); else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+renderKids(); renderDishes(); renderOrders(); updateBottom();
+</script>
+</body>
+</html>
